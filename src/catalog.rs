@@ -126,6 +126,7 @@ impl Catalog {
                 return Err("Invalid damage row.".into());
             }
             for number in [
+                w.price,
                 w.rpm,
                 w.damage_per_hit,
                 w.recoil_index,

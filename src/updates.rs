@@ -295,7 +295,14 @@ pub fn build(
         } else {
             None
         };
-        let weapon = json!({"id":w["id"],"name":if key=="id.item.ak74m"{"AK-74"}else{name},"class_name":class,"test_record":test,"unlock":item["unlock"],"unlock_free":item["unlock"].is_null()&&!test,"rpm":w["rpm"],"accuracy":w["accuracy"],"ads_time":w["adsTime"],"fire_modes":w["fireModes"].as_array().cloned().unwrap_or_default(),"recoil_index":recoil,"damage_per_hit":baseline.map(|b|b["damage"].clone()),"projectile":baseline.map(|b|b["projectile"].clone()),"comparable":comparable,"damage_rows":rows,"falloff":w["damageFalloff"].as_array().cloned().unwrap_or_default(),"recoil_pattern":first});
+        let price = item["vendor"].as_array().and_then(|prices| {
+            prices
+                .iter()
+                .filter(|p| string(&p["tag"]).eq_ignore_ascii_case(key))
+                .filter_map(|p| p["price"].as_f64())
+                .min_by(f64::total_cmp)
+        });
+        let weapon = json!({"price":price,"id":w["id"],"name":if key=="id.item.ak74m"{"AK-74"}else{name},"class_name":class,"test_record":test,"unlock":item["unlock"],"unlock_free":item["unlock"].is_null()&&!test,"rpm":w["rpm"],"accuracy":w["accuracy"],"ads_time":w["adsTime"],"fire_modes":w["fireModes"].as_array().cloned().unwrap_or_default(),"recoil_index":recoil,"damage_per_hit":baseline.map(|b|b["damage"].clone()),"projectile":baseline.map(|b|b["projectile"].clone()),"comparable":comparable,"damage_rows":rows,"falloff":w["damageFalloff"].as_array().cloned().unwrap_or_default(),"recoil_pattern":first});
         notes.push(json!({"weapon":w["id"],"note":"Source-linked mounts are imported directly. Supplemental muzzle links require an exact reviewed revision, build and source hashes."}));
         refs.push(json!({"schema_version":1,"game_build":build,"local_build_at_import":"25937608","imported_on":imported,"source_commit":revision,"source_url":"https://github.com/warpuppies/wardogs-data","weapon":weapon,"slots":slots,"items":parts.into_values().collect::<Vec<_>>() }));
     }

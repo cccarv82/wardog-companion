@@ -19,6 +19,7 @@ pub fn load() -> Result<Profile, String> {
             profile.levels = profile.levels.map(|n| n.min(100));
             profile.budget = profile.budget.min(100_000);
             profile.minimum_capacity = profile.minimum_capacity.min(100);
+            profile.tiers.normalize();
             Ok(profile)
         }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Profile::default()),
@@ -45,7 +46,8 @@ fn save_to(path: &std::path::Path, profile: &Profile) -> Result<(), String> {
             || value.get("class_checks").is_none()
             || value.get("unlocked").is_none()
             || value.get("engagement").is_none()
-            || value.get("recommendation_model").is_none())
+            || value.get("recommendation_model").is_none()
+            || value.get("tiers").is_none())
     {
         match fs::OpenOptions::new()
             .write(true)
@@ -66,8 +68,12 @@ fn save_to(path: &std::path::Path, profile: &Profile) -> Result<(), String> {
                 "json.v0.8.bak"
             } else if value.get("unlocked").is_none() {
                 "json.v0.9.bak"
-            } else {
+            } else if value.get("engagement").is_none()
+                || value.get("recommendation_model").is_none()
+            {
                 "json.v1.0.bak"
+            } else {
+                "json.v1.2.4.bak"
             })) {
             Ok(mut file) => file.write_all(&previous).map_err(|e| e.to_string())?,
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
@@ -82,6 +88,29 @@ fn save_to(path: &std::path::Path, profile: &Profile) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn tier_preferences_back_up_legacy_profiles_and_preserve_saved_parts() {
+        let dir =
+            std::env::temp_dir().join(format!("wardog-tier-migration-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("profile.json");
+        let mut previous = serde_json::to_value(Profile::default()).unwrap();
+        previous.as_object_mut().unwrap().remove("tiers");
+        previous["lab_parts"] = serde_json::json!({"muzzle":"Id.Item.Existing"});
+        let bytes = serde_json::to_vec(&previous).unwrap();
+        fs::write(&path, &bytes).unwrap();
+        let mut profile: Profile = serde_json::from_slice(&bytes).unwrap();
+        profile.tiers.weights = [20, 20, 60];
+        save_to(&path, &profile).unwrap();
+        assert_eq!(
+            fs::read(path.with_extension("json.v1.2.4.bak")).unwrap(),
+            bytes
+        );
+        let saved: Profile = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        assert_eq!(saved.lab_parts, profile.lab_parts);
+        assert_eq!(saved.tiers.weights, [20, 20, 60]);
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[test]
     fn version_one_profile_preserves_parts_and_gets_a_backup_before_new_context_is_saved() {
         let dir =

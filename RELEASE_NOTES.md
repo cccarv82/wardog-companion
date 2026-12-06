@@ -1,3 +1,12 @@
+# WARDOGS Companion 1.3.0 — configurable value tiers
+
+- Added Tier list with Close / Medium / Long range, all-class / within-class comparison, factory / best-accessory setups and persistent preferences.
+- Adjust TTK, recoil and purchase-cost weights and target HP. Selected weapons show parts, price provenance and revision-scoped manual weapon prices. Unknown prices generate conservative tier intervals; incomplete comparisons are labeled.
+- Build optimization runs in background workers, cached by distance and invalidated on catalogue changes. Profile migration retains saved setups and creates a legacy backup when tier preferences are first saved.
+- Added a standalone offline browser artifact, generated from the native engine and checked against Rust rankings during packaging. Browser preferences stay separate from the app.
+- Weapon prices are imported from exact vendor IDs. Legacy price receipts require a matching revision, build and items hash. Six optional player-reference prices are explicitly marked as build-unverified.
+- The bundled catalogue remains build 25937608. The release browser artifact uses build 26615518 from the installed external catalogue. Neither is represented as a fresh Season 03 extraction.
+
 # WARDOGS Companion 1.2.4 — cursor click feedback
 
 - Click assist displays a soft orange ring around the cursor after completed clicks. Each pulse expands and fades over 240 ms, grouping fast clicks into a readable rhythm.

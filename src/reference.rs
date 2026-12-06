@@ -20,6 +20,8 @@ pub struct Weapon {
     pub id: String,
     pub name: String,
     #[serde(default)]
+    pub price: Option<f64>,
+    #[serde(default)]
     pub class_name: String,
     #[serde(default)]
     pub test_record: bool,

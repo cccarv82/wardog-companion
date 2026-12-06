@@ -1,12 +1,18 @@
-WARDOGS COMPANION 1.2.4
+WARDOGS COMPANION 1.3.0
 
 INSTALLER
-Open WARDOG-Companion-1.2.4-Setup.exe from the official GitHub release.
+Open WARDOG-Companion-1.3.0-Setup.exe from the official GitHub release.
 Install for your Windows user and launch from the Start menu shortcut.
 
 PORTABLE
 Extract the complete ZIP into a writable folder, then open wardog-companion.exe.
 Keep Data/ and About/ beside the executable.
+
+TIER LIST
+Open Tier list from the home panel. Filter range, class and best accessories.
+Method & weights adjusts the value model. Select a weapon for parts and prices.
+Open TierList.html in a browser for the offline interactive snapshot.
+Browser preferences are separate from the app. Unknown prices may show tier ranges.
 
 FIRST SETUP
 Close earlier companion copies, including hidden windows.

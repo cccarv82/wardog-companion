@@ -8,7 +8,8 @@ Each public release should provide:
 
 - `WARDOG-Companion-VERSION-Setup.exe`: per-user Windows x64 installer.
 - `WARDOG-Companion-VERSION-windows-x64.zip`: portable folder.
-- `SHA256SUMS.txt`: checksums for both downloadable files.
+- `WARDOG-Companion-VERSION-TierList.html`: standalone offline tier browser.
+- `SHA256SUMS.txt`: checksums for the downloadable installer, ZIP and HTML.
 
 The installer name is a compatibility contract with `src/app_updates.rs`. GitHub must expose the asset's `sha256:` digest; updates fail closed if it is absent. Do not replace a published asset in place. Fix an issue in a new version and tag.
 
@@ -25,6 +26,8 @@ Package using a fresh output directory:
 ```
 
 The script checks embedded product version, builds the portable folder and its offline model audit, creates the installer, then writes asset checksums. `dist/` is ignored by Git. Pass `-OutputDirectory` to choose a fresh location. Packaging without `-ISCC` produces only the portable ZIP, as CI does.
+
+Tier packaging also requires Node.js and Python. It exports engine-computed base/build candidates and ranking cases, checks browser/Rust parity, and embeds one offline HTML artifact in the portable and installed folders. The default browser snapshot is the bundled catalogue. Use `-TierDataPath <catalog.json>` only with an explicitly reviewed public-data snapshot, and disclose its build/revision in the release. No player profile is exported. For headless layout/interaction checks, run `node tools/test_tier_dom.cjs <chromium-browser.exe> <artifact.html>`; this creates a separate headless profile and does not control the desktop.
 
 ## Installation behavior
 

@@ -1,6 +1,7 @@
 param(
     [string]$OutputDirectory = (Join-Path $PSScriptRoot '..\dist'),
-    [string]$ISCC = ''
+    [string]$ISCC = '',
+    [string]$TierDataPath = ''
 )
 $ErrorActionPreference = 'Stop'
 $sourceRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -32,6 +33,19 @@ Copy-Item (Join-Path $sourceRoot 'research\muzzle-compatibility-26615518.json') 
 Copy-Item (Join-Path $sourceRoot 'data\update-report.json') (Join-Path $payload 'About')
 $audit = Start-Process -FilePath $exe -ArgumentList '--audit-output',('"' + (Join-Path $payload 'About\ranking-audit.json') + '"') -WindowStyle Hidden -Wait -PassThru
 if ($audit.ExitCode -ne 0) { throw 'Model audit failed' }
+$tierExport = Join-Path $payload 'About\tier-data.json'
+$previousDataPath = $env:WARDOG_DATA_PATH
+try {
+    $env:WARDOG_DATA_PATH = if ($TierDataPath) { (Resolve-Path -LiteralPath $TierDataPath).Path } else { Join-Path $sourceRoot 'data\catalog.json' }
+    $export = Start-Process -FilePath $exe -ArgumentList '--tier-export-output',('"' + $tierExport + '"') -WindowStyle Hidden -Wait -PassThru
+    if ($export.ExitCode -ne 0) { throw 'Tier export failed' }
+} finally { $env:WARDOG_DATA_PATH = $previousDataPath }
+& node (Join-Path $sourceRoot 'tools\test_tier_browser.cjs') $tierExport
+if ($LASTEXITCODE -ne 0) { throw 'Browser/Rust tier parity failed' }
+$tierBrowser = Join-Path $outputRoot "WARDOG-Companion-$version-TierList.html"
+& python (Join-Path $sourceRoot 'tools\build_tier_browser.py') $tierExport $tierBrowser
+if ($LASTEXITCODE -ne 0) { throw 'Browser artifact build failed' }
+Copy-Item -LiteralPath $tierBrowser -Destination (Join-Path $payload 'TierList.html')
 Get-ChildItem $payload -Recurse -File | Sort-Object FullName | ForEach-Object {
     '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(),$_.FullName.Substring($payload.Length+1).Replace('\','/')
 } | Set-Content (Join-Path $payload 'About\SHA256.txt') -Encoding utf8
@@ -41,7 +55,7 @@ if ($ISCC) {
     & $ISCC "/DAppVersion=$version" "/DPayloadDir=$payload" "/DReleaseDir=$outputRoot" (Join-Path $sourceRoot 'installer\wardog.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
 }
-Get-ChildItem $outputRoot -File | Where-Object { $_.Extension -in @('.zip','.exe') } | Sort-Object Name | ForEach-Object {
+Get-ChildItem $outputRoot -File | Where-Object { $_.Extension -in @('.zip','.exe','.html') } | Sort-Object Name | ForEach-Object {
     '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(),$_.Name
 } | Set-Content (Join-Path $outputRoot 'SHA256SUMS.txt') -Encoding utf8
 Write-Output "Release $version packaged in $outputRoot"

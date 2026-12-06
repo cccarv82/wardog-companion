@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "1.2.4"
+  #define AppVersion "1.3.0"
 #endif
 #ifndef PayloadDir
   #define PayloadDir "..\..\output\wardog-companion-v1.0"
@@ -60,6 +60,7 @@ Source: "{#PayloadDir}\wardog-companion.exe"; DestDir: "{app}"; Flags: ignorever
 Source: "{#PayloadDir}\Data\catalog.json"; DestDir: "{app}\Data"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "{#PayloadDir}\*.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PayloadDir}\START_HERE.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#PayloadDir}\TierList.html"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#PayloadDir}\About\*"; DestDir: "{app}\About"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#PayloadDir}\assets\*"; DestDir: "{app}\assets"; Flags: ignoreversion

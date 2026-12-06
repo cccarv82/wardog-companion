@@ -19,6 +19,7 @@ mod recognition;
 mod reference;
 mod spending;
 mod storage;
+mod tiers;
 mod updates;
 
 use engine::{Engagement, Goal, Profile, Slot, Track};
@@ -39,6 +40,22 @@ const MUTED: Color = Color::from_rgb(0.58, 0.65, 0.68);
 const GREEN: Color = Color::from_rgb(0.48, 0.85, 0.69);
 
 fn main() -> iced::Result {
+    if let Some(path) = std::env::args()
+        .skip_while(|arg| arg != "--tier-export-output")
+        .nth(1)
+    {
+        let data = if catalog::Catalog::path().exists() {
+            catalog::Catalog::external()
+        } else {
+            Ok(catalog::Catalog::bundled())
+        };
+        if let Err(error) = data.and_then(|data| tiers::export(&data, std::path::Path::new(&path)))
+        {
+            eprintln!("Tier export failed: {error}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
     #[cfg(windows)]
     if std::env::args().any(|arg| arg == "--preview-click-feedback") {
         click_feedback::preview();
@@ -126,6 +143,7 @@ enum Page {
     Spending,
     Patch,
     AppUpdates,
+    Tiers,
 }
 #[derive(Debug, Clone)]
 enum Message {
@@ -192,6 +210,22 @@ enum Message {
     ClickEnable(bool),
     ClickInterval(u32),
     ClickTick,
+    TierReach(range::Reach),
+    TierClass(String),
+    TierAccessories(bool),
+    TierHealth(u32),
+    TierWeight(usize, u8),
+    TierSave,
+    TierReferences(bool),
+    TierDefaults,
+    TierMethod,
+    TierDetails,
+    TierND,
+    TierSelect(String),
+    TierPrice(String),
+    TierApplyPrice,
+    TierClearPrice,
+    TierBuilt(u64, u32, Result<Vec<tiers::Candidate>, String>),
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Capacity(u32);
@@ -205,6 +239,7 @@ impl std::fmt::Display for Capacity {
     }
 }
 struct App {
+    tiers: tiers::State,
     click_assist: click_assist::Assist,
     catalog: catalog::Catalog,
     data_status: String,
@@ -353,6 +388,7 @@ impl App {
             range::Reach::Medium,
         );
         Self {
+            tiers: tiers::State::default(),
             click_assist: click_assist::Assist::new(),
             rank_class: reference.weapon.class_name.clone(),
             catalog,
@@ -465,6 +501,67 @@ impl App {
             &self.profile,
             self.rank_locked,
         );
+    }
+    fn refresh_tiers(&mut self) -> Task<Message> {
+        if self.profile.tiers.class != tiers::ALL_CLASSES
+            && !self.catalog.classes().contains(&self.profile.tiers.class)
+        {
+            self.profile.tiers.class = tiers::ALL_CLASSES.into();
+        }
+        let settings = &self.profile.tiers;
+        let reach = settings.reach;
+        let distance = reach.distance();
+        self.tiers
+            .base
+            .entry(distance)
+            .or_insert_with(|| tiers::prepare(&self.catalog, reach));
+        let rows = if settings.accessories {
+            self.tiers.builds.get(&distance)
+        } else {
+            self.tiers.base.get(&distance)
+        };
+        self.tiers.report = rows
+            .map(|rows| tiers::rank(rows, settings, &self.catalog.source_commit))
+            .unwrap_or_default();
+        if self.tiers.selected.as_ref().is_none_or(|id| {
+            !self
+                .tiers
+                .report
+                .entries
+                .iter()
+                .any(|e| &e.candidate.id == id)
+        }) {
+            self.tiers.selected = self
+                .tiers
+                .report
+                .entries
+                .first()
+                .map(|e| e.candidate.id.clone());
+            self.tiers.price_input = self
+                .tiers
+                .report
+                .entries
+                .first()
+                .and_then(|e| e.weapon_price)
+                .map(|p| p.to_string())
+                .unwrap_or_default();
+        }
+        if settings.accessories
+            && self.tiers.error.is_none()
+            && !self.tiers.builds.contains_key(&distance)
+            && self.tiers.pending.insert(distance)
+        {
+            let rows = self.tiers.base[&distance].clone();
+            let epoch = self.tiers.epoch;
+            return background(
+                move || {
+                    std::panic::catch_unwind(|| tiers::optimize(rows, reach))
+                        .map_err(|_| "Setup calculation failed. Reopen Tier list to retry.".into())
+                },
+                move |result| Message::TierBuilt(epoch, distance, result),
+            );
+        }
+        Task::none()
     }
     fn save(&mut self) {
         if self.storage_blocked {
@@ -783,6 +880,7 @@ impl App {
                     if let Some(reference) = data.weapon(&self.profile.weapon_id) {
                         self.reference = reference.clone();
                         if data != self.catalog {
+                            self.tiers.invalidate();
                             self.patch_baseline = Some(std::mem::replace(&mut self.catalog, data));
                             self.patch_error = None;
                         }
@@ -811,14 +909,20 @@ impl App {
             Message::Open(page) => {
                 self.page = page;
                 self.details = false;
+                let tiers = if page == Page::Tiers {
+                    self.tiers.error = None;
+                    self.refresh_tiers()
+                } else {
+                    Task::none()
+                };
                 if self.compact {
                     self.compact = false;
-                    return window::oldest().map(Message::CompactWindow);
+                    return Task::batch([tiers, window::oldest().map(Message::CompactWindow)]);
                 }
-                return iced::widget::operation::snap_to(
+                return tiers.chain(iced::widget::operation::snap_to(
                     "content",
                     iced::widget::operation::RelativeOffset::START,
-                );
+                ));
             }
             Message::Done => {
                 if self.page == Page::Settings {
@@ -960,6 +1064,126 @@ impl App {
             Message::ClickEnable(value) => self.click_assist.enable(value),
             Message::ClickInterval(value) => self.click_assist.set_interval(value),
             Message::ClickTick => {}
+            Message::TierReach(reach) => {
+                self.tiers.error = None;
+                self.profile.tiers.reach = reach;
+                self.save();
+                return self.refresh_tiers();
+            }
+            Message::TierClass(class) => {
+                self.profile.tiers.class = class;
+                self.save();
+                return self.refresh_tiers();
+            }
+            Message::TierAccessories(value) => {
+                self.tiers.error = None;
+                self.profile.tiers.accessories = value;
+                self.save();
+                return self.refresh_tiers();
+            }
+            Message::TierHealth(hp) => {
+                self.profile.tiers.hp = hp;
+                self.save();
+                return self.refresh_tiers();
+            }
+            Message::TierWeight(index, value) => {
+                if let Some(weight) = self.profile.tiers.weights.get_mut(index) {
+                    *weight = value.min(100);
+                }
+                return self.refresh_tiers();
+            }
+            Message::TierSave => self.save(),
+            Message::TierReferences(value) => {
+                self.profile.tiers.references = value;
+                self.save();
+                return self.refresh_tiers();
+            }
+            Message::TierDefaults => {
+                self.profile.tiers.weights = [40, 40, 20];
+                self.profile.tiers.hp = 100;
+                self.profile.tiers.references = true;
+                self.save();
+                return self.refresh_tiers();
+            }
+            Message::TierMethod => self.tiers.method = !self.tiers.method,
+            Message::TierDetails => self.tiers.details = !self.tiers.details,
+            Message::TierND => self.tiers.show_nd = !self.tiers.show_nd,
+            Message::TierSelect(id) => {
+                self.tiers.price_input = self
+                    .tiers
+                    .report
+                    .entries
+                    .iter()
+                    .find(|e| e.candidate.id == id)
+                    .and_then(|e| e.weapon_price)
+                    .map(|p| p.to_string())
+                    .unwrap_or_default();
+                self.tiers.selected = Some(id);
+                self.tiers.details = true;
+                self.tiers.error = None;
+                return iced::widget::operation::snap_to(
+                    "content",
+                    iced::widget::operation::RelativeOffset::START,
+                );
+            }
+            Message::TierPrice(value) => self.tiers.price_input = value,
+            Message::TierApplyPrice => {
+                let price = self
+                    .tiers
+                    .price_input
+                    .trim()
+                    .replace(',', ".")
+                    .parse::<f64>()
+                    .ok()
+                    .filter(|p| p.is_finite() && *p >= 0.);
+                if let (Some(id), Some(price)) = (&self.tiers.selected, price) {
+                    self.profile.tiers.prices.insert(
+                        tiers::Settings::price_key(&self.catalog.source_commit, id),
+                        price,
+                    );
+                    self.tiers.error = None;
+                    self.save();
+                    return self.refresh_tiers();
+                }
+                self.tiers.error = Some("Enter a finite, nonnegative weapon price.".into());
+            }
+            Message::TierClearPrice => {
+                if let Some(id) = &self.tiers.selected {
+                    self.profile
+                        .tiers
+                        .prices
+                        .remove(&tiers::Settings::price_key(&self.catalog.source_commit, id));
+                }
+                self.tiers.error = None;
+                self.save();
+                let task = self.refresh_tiers();
+                self.tiers.price_input = self
+                    .tiers
+                    .report
+                    .entries
+                    .iter()
+                    .find(|e| Some(&e.candidate.id) == self.tiers.selected.as_ref())
+                    .and_then(|e| e.weapon_price)
+                    .map(|p| p.to_string())
+                    .unwrap_or_default();
+                return task;
+            }
+            Message::TierBuilt(epoch, distance, result) => {
+                if epoch == self.tiers.epoch {
+                    match result {
+                        Ok(rows) => {
+                            self.tiers.accept(epoch, distance, rows);
+                        }
+                        Err(error) => {
+                            self.tiers.pending.remove(&distance);
+                            self.tiers.error = Some(error);
+                        }
+                    }
+                    if self.page == Page::Tiers {
+                        return self.refresh_tiers();
+                    }
+                }
+            }
             Message::Hotkey(hotkey::Event::Ready) => self.shortcut_ready = true,
             Message::Hotkey(hotkey::Event::CaptureReady) => self.ocr_shortcut = true,
             Message::Hotkey(hotkey::Event::CaptureFailed(e)) => {
@@ -1027,6 +1251,7 @@ impl App {
             Page::Compare => self.compare_view(),
             Page::Data => self.data_view(),
             Page::AppUpdates => self.app_updates_view(),
+            Page::Tiers => self.tiers_view(),
             Page::Attachments => self.attachments_view(),
             Page::Checks => self.checks_view(),
             Page::Range => self.range_view(),
@@ -1104,6 +1329,259 @@ impl App {
             })
             .into()
     }
+    fn tiers_view(&self) -> Element<'_, Message> {
+        let settings = &self.profile.tiers;
+        let mut classes = vec![tiers::ALL_CLASSES.to_string()];
+        classes.extend(
+            self.catalog
+                .classes()
+                .into_iter()
+                .filter(|c| c != "Test / vehicle"),
+        );
+        let mut body = column![
+            text("Tier list").size(28),
+            row![
+                pick_list(range::Reach::ALL, Some(settings.reach), Message::TierReach),
+                pick_list(classes, Some(settings.class.clone()), Message::TierClass).width(Fill)
+            ]
+            .spacing(8),
+            row![
+                checkbox(settings.accessories)
+                    .label("Best accessories")
+                    .on_toggle(Message::TierAccessories),
+                space::horizontal(),
+                button(if self.tiers.method {
+                    "Hide method"
+                } else {
+                    "Method & weights"
+                })
+                .on_press(Message::TierMethod)
+                .style(button::text)
+            ]
+            .align_y(iced::Center),
+            text(format!(
+                "{} m · {} HP · max progression · build {}",
+                settings.reach.distance(),
+                settings.hp,
+                self.catalog.game_build
+            ))
+            .size(11)
+            .color(MUTED),
+        ]
+        .spacing(12)
+        .width(Fill);
+        if self.tiers.method {
+            let mut method=column![text("Value model").size(17),
+                text("Relative tiers S–D preserve ties. Unknown prices produce conservative tier ranges. ND identifies missing data. Global comparisons require the weighted metrics; class comparisons omit recoil when coverage is incomplete.").size(11).width(Fill),
+                row![text("Target HP"),pick_list([100,150,200],Some(settings.hp),Message::TierHealth)].spacing(10).align_y(iced::Center)
+            ].spacing(10);
+            let sum: u32 = settings.weights.iter().map(|w| *w as u32).sum();
+            for (index, label) in ["Ideal TTK", "Recoil index", "Purchase cost"]
+                .into_iter()
+                .enumerate()
+            {
+                let value = settings.weights[index];
+                method = method.push(
+                    column![
+                        row![
+                            text(label).size(12),
+                            space::horizontal(),
+                            text(format!(
+                                "{}%",
+                                (100 * value as u32).checked_div(sum).unwrap_or(0)
+                            ))
+                            .size(12)
+                        ],
+                        slider(0..=100, value, move |v| Message::TierWeight(index, v))
+                            .on_release(Message::TierSave)
+                    ]
+                    .spacing(4),
+                );
+            }
+            method=method.push(checkbox(settings.references).label("Use labeled player-reference prices").on_toggle(Message::TierReferences))
+                .push(text("Reference prices came from a player-supplied image and have unverified game-build attribution. My prices are scoped to this source revision. Weapon and upgrade purchases exclude factory parts, unlock fees and ammunition.").size(11).color(MUTED).width(Fill))
+                .push(text("Setups use Agility / Balanced / Control at Close / Medium / Long with a nonlimiting parts budget. Armor, hit-location multipliers, reloads, optical quality and real hit probability remain outside this benchmark.").size(11).color(MUTED).width(Fill))
+                .push(button("Default method").on_press(Message::TierDefaults).style(button::secondary));
+            body = body.push(card(method));
+        }
+        if let Some(error) = self
+            .tiers
+            .error
+            .as_ref()
+            .or(self.tiers.report.error.as_ref())
+        {
+            body = body.push(text(error).size(12).color(ACCENT).width(Fill));
+        }
+        if settings.accessories && self.tiers.pending.contains(&settings.reach.distance()) {
+            body = body.push(
+                text("Calculating setups in the background…")
+                    .size(13)
+                    .color(ACCENT),
+            );
+        }
+        if self.tiers.report.partial {
+            body=body.push(text("Partial class comparison · recoil is omitted and available weights are renormalized.").size(11).color(ACCENT).width(Fill));
+        }
+        if let Some(entry) = self
+            .tiers
+            .report
+            .entries
+            .iter()
+            .find(|e| Some(&e.candidate.id) == self.tiers.selected.as_ref())
+        {
+            let cost = if entry.unknown.is_empty() {
+                money(entry.known_cost)
+            } else {
+                format!("{} + unknown prices", money(entry.known_cost))
+            };
+            let mut detail = column![
+                row![
+                    text(entry.candidate.name.as_str()).size(21),
+                    space::horizontal(),
+                    text(entry.tier()).size(23).color(ACCENT)
+                ],
+                text(format!(
+                    "{} · {} · {}",
+                    entry
+                        .ttk
+                        .map(|v| format!("{:.0} ms ideal TTK", v * 1000.))
+                        .unwrap_or("TTK unavailable".into()),
+                    entry
+                        .recoil
+                        .map(|v| format!("Recoil {v:.3}"))
+                        .unwrap_or("Recoil unavailable".into()),
+                    cost
+                ))
+                .size(12)
+                .width(Fill),
+                text(entry.price_origin.as_str()).size(11).color(MUTED),
+            ]
+            .spacing(8);
+            if let Some(reason) = &entry.reason {
+                detail = detail.push(text(reason.as_str()).size(11).color(ACCENT).width(Fill));
+            }
+            if self.tiers.details {
+                if settings.accessories
+                    && let Some(build) = &entry.candidate.build
+                {
+                    for part in &build.parts {
+                        detail = detail.push(
+                            text(format!(
+                                "{} · {} · {}",
+                                part.slot,
+                                part.name,
+                                if part.factory {
+                                    "Factory, included".into()
+                                } else {
+                                    part.price.map(money).unwrap_or("Price unknown".into())
+                                }
+                            ))
+                            .size(12)
+                            .width(Fill),
+                        );
+                    }
+                    for note in &build.notes {
+                        detail = detail.push(text(note.as_str()).size(10).color(MUTED).width(Fill));
+                    }
+                }
+                detail = detail
+                    .push(
+                        row![
+                            text_input("My weapon price", &self.tiers.price_input)
+                                .on_input(Message::TierPrice)
+                                .on_submit(Message::TierApplyPrice)
+                                .width(Fill),
+                            button("Set price").on_press(Message::TierApplyPrice),
+                            button("Reset")
+                                .on_press(Message::TierClearPrice)
+                                .style(button::text)
+                        ]
+                        .spacing(6),
+                    )
+                    .push(
+                        button("Open weapon")
+                            .on_press(Message::SelectWeapon(entry.candidate.id.clone()))
+                            .style(button::secondary),
+                    )
+                    .push(
+                        text("Opens with your saved levels and budget.")
+                            .size(10)
+                            .color(MUTED),
+                    );
+            }
+            detail = detail.push(
+                button(if self.tiers.details {
+                    "Hide details"
+                } else {
+                    "Details & price"
+                })
+                .on_press(Message::TierDetails)
+                .style(button::text),
+            );
+            body = body.push(card(detail));
+        }
+        let mut groups: Vec<String> = self.tiers.report.entries.iter().map(|e| e.tier()).collect();
+        groups.dedup();
+        // Collect every interval once even when score sorting interleaves ranges.
+        let mut seen = std::collections::BTreeSet::new();
+        groups.retain(|g| seen.insert(g.clone()));
+        for group in groups {
+            if group == "ND" && !self.tiers.show_nd {
+                let count = self
+                    .tiers
+                    .report
+                    .entries
+                    .iter()
+                    .filter(|e| e.low.is_none())
+                    .count();
+                body = body.push(
+                    button(text(format!("ND · {count} weapons with missing data")).size(12))
+                        .on_press(Message::TierND)
+                        .style(button::text),
+                );
+                continue;
+            }
+            let mut choices = row![].spacing(6);
+            for entry in self
+                .tiers
+                .report
+                .entries
+                .iter()
+                .filter(|e| e.tier() == group)
+            {
+                let selected = Some(&entry.candidate.id) == self.tiers.selected.as_ref();
+                choices = choices.push(
+                    button(text(entry.candidate.name.as_str()).size(13))
+                        .on_press(Message::TierSelect(entry.candidate.id.clone()))
+                        .style(if selected {
+                            button::primary
+                        } else {
+                            button::secondary
+                        }),
+                );
+            }
+            body =
+                body.push(column![text(group).size(20).color(ACCENT), choices.wrap()].spacing(6));
+        }
+        if self.tiers.show_nd {
+            body = body.push(
+                button("Hide missing-data weapons")
+                    .on_press(Message::TierND)
+                    .style(button::text),
+            );
+        }
+        if self.tiers.report.entries.is_empty()
+            && !self.tiers.pending.contains(&settings.reach.distance())
+        {
+            body = body.push(
+                text("No weapons available for this selection.")
+                    .size(12)
+                    .color(MUTED),
+            );
+        }
+        body.into()
+    }
+
     fn home(&self) -> Element<'_, Message> {
         let weapon = row![
             column![
@@ -1344,9 +1822,13 @@ impl App {
                         .style(button::text),
                     button("Spend smarter")
                         .on_press(Message::Open(Page::Spending))
+                        .style(button::text),
+                    button("Tier list")
+                        .on_press(Message::Open(Page::Tiers))
                         .style(button::text)
                 ]
-                .spacing(12),
+                .spacing(8)
+                .wrap(),
             );
             if let Some(upgrade) = &self.upgrade {
                 content = content.push(

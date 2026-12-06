@@ -119,6 +119,7 @@ pub struct Profile {
     pub unlocked: BTreeSet<String>,
     pub engagement: Engagement,
     pub recommendation_model: u8,
+    pub tiers: crate::tiers::Settings,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum Engagement {
@@ -174,6 +175,7 @@ impl Default for Profile {
             unlocked: BTreeSet::new(),
             engagement: Engagement::Automatic,
             recommendation_model: 0,
+            tiers: crate::tiers::Settings::default(),
         }
     }
 }

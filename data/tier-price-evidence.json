@@ -1,0 +1,81 @@
+{
+  "snapshots": [
+    {
+      "revision": "e4ca3e9f1c48d980ba531202642884c358208304",
+      "game_build": "25937608",
+      "items_sha256": "c66c368b47b9ee0b90df489459050c4568a5f920f54c0ed4e0be482eaea4b2f8",
+      "prices": {
+        "id.item.combatbow": 1350,
+        "id.item.judge": 250,
+        "id.item.launcher_04": 800,
+        "id.item.leapordbarrel": 0,
+        "id.item.lmg_02": 4100,
+        "id.item.m4": 2800,
+        "id.item.mk22": 6400,
+        "id.item.mosin": 4500,
+        "id.item.mp43": 400,
+        "id.item.mp9": 1375,
+        "id.item.rfb": 6250,
+        "id.item.rpg7": 1800,
+        "id.item.sks": 2400,
+        "id.item.smg_03": 1200,
+        "id.item.sr_04": 14800,
+        "id.item.sv98": 5200,
+        "id.item.svdm": 4800,
+        "id.item.wepn_026": 300,
+        "id.item.wepn_027": 750,
+        "id.item.wepn_028": 1800,
+        "id.item.wepn_029": 2000,
+        "id.item.wepn_030": 6000,
+        "id.item.wepn_031": 1000,
+        "id.item.wepn_034": 7400,
+        "id.item.wepn_035": 1200,
+        "id.item.wepn_036": 7250,
+        "id.item.wepn_037": 3200
+      }
+    },
+    {
+      "revision": "f9b691066b71d0c378a58d08a181b475e6eaffd8",
+      "game_build": "26615518",
+      "items_sha256": "d3aa79174b74613166c53c8a7ba85632f3e410e6c12bf759988f3b66ee9b1934",
+      "prices": {
+        "id.item.combatbow": 1350,
+        "id.item.judge": 250,
+        "id.item.launcher_04": 800,
+        "id.item.leapordbarrel": 0,
+        "id.item.lmg_02": 4100,
+        "id.item.m4": 2800,
+        "id.item.mk22": 6400,
+        "id.item.mosin": 4500,
+        "id.item.mp43": 400,
+        "id.item.mp9": 1375,
+        "id.item.rfb": 6250,
+        "id.item.rpg7": 1800,
+        "id.item.sks": 2400,
+        "id.item.smg_03": 1200,
+        "id.item.sr_04": 14800,
+        "id.item.sv98": 5200,
+        "id.item.svdm": 4800,
+        "id.item.wepn_026": 300,
+        "id.item.wepn_027": 750,
+        "id.item.wepn_028": 1800,
+        "id.item.wepn_029": 2000,
+        "id.item.wepn_030": 6000,
+        "id.item.wepn_031": 1000,
+        "id.item.wepn_034": 7400,
+        "id.item.wepn_035": 1200,
+        "id.item.wepn_036": 7250,
+        "id.item.wepn_037": 3200
+      }
+    }
+  ],
+  "reference_prices": {
+    "id.item.ak74m": 800,
+    "id.item.glock17": 200,
+    "id.item.m249": 3200,
+    "id.item.m500": 1200,
+    "id.item.vector": 5600,
+    "id.item.wepn_032": 1000
+  },
+  "reference_note": "Player-supplied tier image, reviewed 2026-12-06. Game-build attribution is unverified."
+}

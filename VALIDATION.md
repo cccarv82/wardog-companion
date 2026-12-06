@@ -1,5 +1,13 @@
 # Release validation — 1.0.0
 
+## Configurable tiers 1.3.0 — 2026-12-06
+
+Formatting, Clippy with warnings denied, 77 Rust tests, five Python importer tests and the Windows release build passed. One existing native overlay test remains ignored. Tier regressions cover ties, zero weights, common unknown-price cancellation, repeated unknown-price quantities, conservative tier intervals, missing recoil, revision-scoped manual prices, source-price evidence, factory-part costs, immutable catalogues, stale background results and profile backup/preservation.
+
+The browser model matched 1,188 native-engine classification cases across three ranges, base/built setups, global/class comparisons, three weight presets, three target HP values and reference prices on/off for build 26615518. Headless Chromium passed 60 range/class/setup DOM scenarios, zero-weight handling, manual-price persistence and no horizontal overflow at 1280 px and 390 px. Headless screenshots were inspected. No interactive 1.3.0 native UI session or in-game balance validation was performed; the player requested testing without desktop control while playing.
+
+Inno Setup 7.1.1 packaging and its model audit passed. Isolated clean installation, executable identity, shortcuts, 1.2.4-to-1.3.0 upgrade, external-data/profile retention and uninstall checks passed. Original uninstall registration and shortcuts were restored. The bundled native snapshot remains 25937608. The standalone browser uses public game records from the installed 26615518 catalogue, revision f9b691066b71d0c378a58d08a181b475e6eaffd8, with no player profile or manual prices exported.
+
 ## Cursor feedback 1.2.4 — 2026-11-25
 
 Formatting, Clippy with warnings denied, 70 Rust tests and the release build passed. One native desktop test is excluded from the ordinary test run and passed when run explicitly. It checks the layered, transparent and nonactivating window styles, foreground preservation, hiding/destruction and stable GDI resource counts over repeated surface lifecycles. Pure tests cover completed-click gating, fast-click coalescing, attempt reset, transparent center, premultiplied alpha and complete fade-out at several display scales. The three-second diagnostic preview sends no input. No auto clicks were sent during validation. WARDOGS in-game rendering and exclusive fullscreen visibility remain unverified.

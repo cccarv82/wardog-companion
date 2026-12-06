@@ -131,7 +131,8 @@ def build(raw, revision, supplement):
         comparable = bool(baseline and projectile and 'explosive' not in projectile and archetype not in ['Shotgun', 'Launcher', 'Bow'] and not test)
         pattern = weapon.get('recoil', {}).get('pattern', [])
         recoil_index = sum(math.hypot(p['x'], p['y']) for p in pattern[:10]) / 10 if len(pattern) >= 10 else None
-        w = dict(id=weapon['id'], name='AK-74' if key == 'id.item.ak74m' else weapon.get('name', weapon['id']),
+        prices = [p['price'] for p in item.get('vendor', []) if p.get('tag', '').lower() == key]
+        w = dict(id=weapon['id'], price=min(prices) if prices else None, name='AK-74' if key == 'id.item.ak74m' else weapon.get('name', weapon['id']),
                  class_name=class_name, test_record=test, unlock=item.get('unlock'), rpm=weapon.get('rpm'),
                  accuracy=weapon.get('accuracy'), ads_time=weapon.get('adsTime'), fire_modes=weapon.get('fireModes', []),
                  recoil_index=recoil_index, damage_per_hit=float(baseline['damage_per_hit']) if baseline else None,

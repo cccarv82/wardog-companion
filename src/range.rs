@@ -3,9 +3,10 @@ use crate::{
     engine::{Goal, Profile},
     ranking,
 };
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub enum Reach {
     Close,
+    #[default]
     Medium,
     Long,
 }

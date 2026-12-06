@@ -1,5 +1,7 @@
 # Contributing to WARDOGS Companion
 
+Tier classification lives in `src/tiers.rs`. `assets/tier-model.js` mirrors it for the offline browser. Packaging exports engine-generated cases and runs `node tools/test_tier_browser.cjs <export.json>` before embedding the snapshot with `tools/build_tier_browser.py`. Node.js and Python are build-time tools, not app runtime requirements. The package defaults to the bundled snapshot; `-TierDataPath <catalog.json>` selects an explicit browser snapshot without replacing the native bundled catalogue or including a player profile.
+
 Thank you for helping make loadout decisions easier. We welcome focused fixes, better explanations, validated data corrections and thoughtful improvements to the Windows experience.
 
 ## Before you start
