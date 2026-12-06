@@ -120,6 +120,7 @@ pub struct Profile {
     pub engagement: Engagement,
     pub recommendation_model: u8,
     pub tiers: crate::tiers::Settings,
+    pub planner: crate::loadouts::Settings,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub enum Engagement {
@@ -176,6 +177,7 @@ impl Default for Profile {
             engagement: Engagement::Automatic,
             recommendation_model: 0,
             tiers: crate::tiers::Settings::default(),
+            planner: crate::loadouts::Settings::default(),
         }
     }
 }

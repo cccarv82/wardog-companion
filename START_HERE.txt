@@ -1,7 +1,7 @@
-WARDOGS COMPANION 1.3.0
+WARDOGS COMPANION 1.4.0
 
 INSTALLER
-Open WARDOG-Companion-1.3.0-Setup.exe from the official GitHub release.
+Open WARDOG-Companion-1.4.0-Setup.exe from the official GitHub release.
 Install for your Windows user and launch from the Start menu shortcut.
 
 PORTABLE
@@ -15,6 +15,9 @@ Open TierList.html in a browser for the offline interactive snapshot.
 Browser preferences are separate from the app. Unknown prices may show tier ranges.
 
 FIRST SETUP
+Open Loadout planner from the main panel for a complete kit budget and priorities.
+Use current weapon build, adjust priorities, then Suggest complete kits.
+Edit kit & inspect sources exposes gear, ammo, consumables and manual values.
 Close earlier companion copies, including hidden windows.
 Set your levels and attachment budget; choose Done.
 Choose your weapon and Control / Balanced / Agility. Range defaults to Auto.

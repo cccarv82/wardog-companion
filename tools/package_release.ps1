@@ -33,10 +33,14 @@ Copy-Item (Join-Path $sourceRoot 'research\muzzle-compatibility-26615518.json') 
 Copy-Item (Join-Path $sourceRoot 'data\update-report.json') (Join-Path $payload 'About')
 $audit = Start-Process -FilePath $exe -ArgumentList '--audit-output',('"' + (Join-Path $payload 'About\ranking-audit.json') + '"') -WindowStyle Hidden -Wait -PassThru
 if ($audit.ExitCode -ne 0) { throw 'Model audit failed' }
+Copy-Item (Join-Path $sourceRoot 'data\loadout-supplements.json') (Join-Path $payload 'About')
+Copy-Item (Join-Path $sourceRoot 'data\loadout-ui-observations.json') (Join-Path $payload 'About')
 $tierExport = Join-Path $payload 'About\tier-data.json'
 $previousDataPath = $env:WARDOG_DATA_PATH
 try {
     $env:WARDOG_DATA_PATH = if ($TierDataPath) { (Resolve-Path -LiteralPath $TierDataPath).Path } else { Join-Path $sourceRoot 'data\catalog.json' }
+    $loadoutAudit = Start-Process -FilePath $exe -ArgumentList '--loadout-audit-output',('"' + (Join-Path $payload 'About\loadout-audit.json') + '"') -WindowStyle Hidden -Wait -PassThru
+    if ($loadoutAudit.ExitCode -ne 0) { throw 'Loadout audit failed' }
     $export = Start-Process -FilePath $exe -ArgumentList '--tier-export-output',('"' + $tierExport + '"') -WindowStyle Hidden -Wait -PassThru
     if ($export.ExitCode -ne 0) { throw 'Tier export failed' }
 } finally { $env:WARDOG_DATA_PATH = $previousDataPath }

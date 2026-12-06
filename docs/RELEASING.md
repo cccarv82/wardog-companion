@@ -29,6 +29,8 @@ The script checks embedded product version, builds the portable folder and its o
 
 Tier packaging also requires Node.js and Python. It exports engine-computed base/build candidates and ranking cases, checks browser/Rust parity, and embeds one offline HTML artifact in the portable and installed folders. The default browser snapshot is the bundled catalogue. Use `-TierDataPath <catalog.json>` only with an explicitly reviewed public-data snapshot, and disclose its build/revision in the release. No player profile is exported. For headless layout/interaction checks, run `node tools/test_tier_dom.cjs <chromium-browser.exe> <artifact.html>`; this creates a separate headless profile and does not control the desktop.
 
+From 1.4.0, `-TierDataPath` also selects the loadout example audit's source. Packaging includes `About/loadout-audit.json`, reviewed field supplements and player UI observations. The loadout CLI diagnostics must not create or overwrite a profile. Do not claim native GUI or installer upgrade testing when a running companion or the user's gameplay prevents those checks.
+
 ## Installation behavior
 
 Setup uses a stable AppId and defaults to `%LOCALAPPDATA%\Programs\WARDOG Companion`. It runs per user without requesting administrator rights. It creates a Start menu entry, an optional desktop shortcut and a standard uninstaller. The native executable includes an icon and product version information.

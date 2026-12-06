@@ -42,6 +42,8 @@ These environment variables affect that shell session and its child processes. C
 
 ## Project map
 
+The complete-kit planner is implemented in `src/loadouts.rs` and `src/planner_view.rs`. `tools/loadout_data.py` retains source item/equipment fields for the Python importer; the Rust importer uses the same conversion contract. Legacy records are recovered only for exact source receipts in `data/loadout-snapshots.json`. Reviewed field supplements and UI observations have separate files and provenance. `--loadout-audit-output` validates both supplied kit references without opening a window or reading a player profile. See `docs/LOADOUT_PLANNER.md` for costs, storage, credits and model limits.
+
 | Area | Responsibility |
 | --- | --- |
 | `src/main.rs` | Iced application, views and user actions |

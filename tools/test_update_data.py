@@ -44,6 +44,8 @@ class UpdateDataTests(unittest.TestCase):
         self.assertEqual(len(data['all_attachments']), 298)
         m4 = next(r['weapon'] for r in data['weapons'] if r['weapon']['id'].lower() == 'id.item.m4')
         self.assertEqual(m4['price'], 2800)
+        self.assertTrue(any(i['id'] == 'Id.Item.MediumArmor' for i in data['loadout']['items']))
+        self.assertEqual(len(data['loadout']['armor']), 14)
     def test_corrupt_download_does_not_touch_active_catalogue(self):
         target = ROOT / 'data/catalog.json'
         before = target.read_bytes()

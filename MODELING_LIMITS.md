@@ -3,7 +3,7 @@
 - Source: a pinned community snapshot of game-file values, not live server/account data. Unknown values remain unknown.
 - 40 weapon records include two test/vehicle records excluded from rankings. All 298 source attachment records are searchable; that does not establish fit or modeled support for every combination.
 - Automatic suggestions use explicit compatibility and supported handling effects with conservative stacking. Conditional bipod deployment and unsupported operations are excluded.
-- Weight tiers, worn equipment, ammunition load, player skills and other character attributes are outside the full-loadout estimate.
+- Weapon-attachment recommendations do not incorporate worn equipment or character weight penalties. The separate Loadout planner totals published item weights and replacement prices, checks source-backed storage geometry and compares gear with explicit heuristic priorities. Unknown carried mass is not replaced by ballistic projectile mass. Protection scores are not predicted damage reduction; support scores are not measured healing throughput. Player skills and conditional gear effects remain unmodeled.
 - Raw TTK uses hypothetical target HP, ideal hits and published RPM. It excludes armor/body multipliers, misses, reloads, trigger/burst gaps and flight time. It is not measured game kill time.
 - Cubic falloff interiors lack source tangents and are excluded. Recoil index is a pattern statistic, not validated overall controllability.
 - Spending gain is a weighted preference score under fixed constraints. The 70/95% thresholds are app policies, not performance guarantees.

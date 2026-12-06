@@ -1,0 +1,26 @@
+{
+  "observed_on": "2026-12-06",
+  "source": "Player-supplied in-game equipment screenshots; images are not distributed",
+  "build": "Not printed in the supplied screenshots",
+  "medical_kit": {
+    "checkout": 11910,
+    "inventory_value": 12060,
+    "displayed_kg": 21.0,
+    "weight_class": "Medium",
+    "checkout_difference": 150,
+    "difference_reason": "Unverified. Equal to the source price of one standard battery; not generalized as a vendor discount.",
+    "primary_assembled_kg": 5.14,
+    "primary_assembled_value": 3820,
+    "defibrillator_with_battery_kg": 3.23,
+    "loose_ap_stack_rounds": 80,
+    "loose_ap_stack_displayed_kg": 0,
+    "mass_note": "Zero is an observed rounded inventory display, not a claim about projectile mass or exact cartridge mass."
+  },
+  "displayed_weight_effects_percent": {
+    "Light": {"max_speed":-5,"jump":-5,"sway_amount":1,"sway_speed":4,"stamina_regen":-14},
+    "Medium": {"max_speed":-12,"jump":-10,"sway_amount":8,"sway_speed":10,"stamina_regen":-35,"ads_time":5},
+    "Heavy": {"max_speed":-19,"lean_time":50,"jump":-14,"sway_amount":17,"sway_speed":20,"ads_time":14,"tactical_sprint_disabled":true},
+    "SuperHeavy": {"max_speed":-19,"lean_time":50,"jump":-35,"sway_amount":20,"sway_speed":25,"ads_time":16,"tactical_sprint_disabled":true,"sprint_disabled":true}
+  },
+  "effects_note": "Rounded UI percentages only. No thresholds or exact stacking order are inferred. These observations do not replace extracted multiplier coefficients."
+}

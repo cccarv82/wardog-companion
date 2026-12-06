@@ -20,6 +20,7 @@ pub fn load() -> Result<Profile, String> {
             profile.budget = profile.budget.min(100_000);
             profile.minimum_capacity = profile.minimum_capacity.min(100);
             profile.tiers.normalize();
+            profile.planner.normalize();
             Ok(profile)
         }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Profile::default()),
@@ -47,7 +48,8 @@ fn save_to(path: &std::path::Path, profile: &Profile) -> Result<(), String> {
             || value.get("unlocked").is_none()
             || value.get("engagement").is_none()
             || value.get("recommendation_model").is_none()
-            || value.get("tiers").is_none())
+            || value.get("tiers").is_none()
+            || value.get("planner").is_none())
     {
         match fs::OpenOptions::new()
             .write(true)
@@ -72,8 +74,10 @@ fn save_to(path: &std::path::Path, profile: &Profile) -> Result<(), String> {
                 || value.get("recommendation_model").is_none()
             {
                 "json.v1.0.bak"
-            } else {
+            } else if value.get("tiers").is_none() {
                 "json.v1.2.4.bak"
+            } else {
+                "json.v1.3.0.bak"
             })) {
             Ok(mut file) => file.write_all(&previous).map_err(|e| e.to_string())?,
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
@@ -88,6 +92,39 @@ fn save_to(path: &std::path::Path, profile: &Profile) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn planner_migration_keeps_original_profile_and_roundtrips_kit_overrides() {
+        let dir =
+            std::env::temp_dir().join(format!("wardog-planner-migration-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("profile.json");
+        let mut old = serde_json::to_value(Profile::default()).unwrap();
+        old.as_object_mut().unwrap().remove("planner");
+        old["lab_parts"] = serde_json::json!({"optic":"Id.Item.Existing"});
+        old["owned_only"] = serde_json::json!(true);
+        let bytes = serde_json::to_vec(&old).unwrap();
+        fs::write(&path, &bytes).unwrap();
+        let mut p: Profile = serde_json::from_slice(&bytes).unwrap();
+        p.planner.kit = crate::loadouts::photo("revision");
+        p.planner
+            .keep_gear
+            .insert(crate::loadouts::Position::Helmet);
+        p.planner
+            .weights
+            .insert(p.planner.key("Id.Item.556mm.ArmorPiercing"), 0.);
+        save_to(&path, &p).unwrap();
+        assert_eq!(
+            fs::read(path.with_extension("json.v1.3.0.bak")).unwrap(),
+            bytes
+        );
+        let saved: Profile = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        assert_eq!(saved.lab_parts, p.lab_parts);
+        assert!(saved.owned_only);
+        assert_eq!(saved.planner.kit.cargo, p.planner.kit.cargo);
+        assert_eq!(saved.planner.keep_gear, p.planner.keep_gear);
+        assert_eq!(saved.planner.weights, p.planner.weights);
+        fs::remove_dir_all(dir).unwrap();
+    }
     #[test]
     fn tier_preferences_back_up_legacy_profiles_and_preserve_saved_parts() {
         let dir =

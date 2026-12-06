@@ -1,0 +1,373 @@
+{
+  "reviewed_on": "2026-12-06",
+  "records": [
+    {
+      "id": "Id.Item.Bandage",
+      "field": "price",
+      "value": 180,
+      "source": "https://store.steampowered.com/news/app/1867240/view/679641571029680706",
+      "scope": "Official patch 0.31; 2026-11-19",
+      "replace": true
+    },
+    {
+      "id": "Id.Item.SuperBandage",
+      "field": "price",
+      "value": 750,
+      "source": "https://store.steampowered.com/news/app/1867240/view/679641571029680706",
+      "scope": "Official patch 0.31; 2026-11-19",
+      "replace": true
+    },
+    {
+      "id": "Id.Item.Molotov",
+      "field": "price",
+      "value": 240,
+      "source": "https://store.steampowered.com/news/app/1867240/view/679641571029680706",
+      "scope": "Official patch 0.31; 2026-11-19",
+      "replace": true
+    },
+    {
+      "id": "Id.Item.LMG_02",
+      "field": "price",
+      "value": 3600,
+      "source": "https://store.steampowered.com/news/app/1867240/view/679641571029680706",
+      "scope": "Official patch 0.31; 2026-11-19",
+      "replace": true
+    },
+    {
+      "id": "Id.Item.SGHT_026",
+      "field": "price",
+      "value": 650,
+      "source": "https://wardogs.wiki/Galil",
+      "scope": "Community vendor price; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.LightHelmet",
+      "field": "weight",
+      "value": 1,
+      "source": "https://metabot.gg/en/wardogs/guides/armor-and-weight-guide",
+      "scope": "Season 1 vendor observation; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.GhillieHelmet",
+      "field": "weight",
+      "value": 1,
+      "source": "https://clutchbase.app/wardogs/database",
+      "scope": "Community database; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.GhillieHelmet.Dead",
+      "field": "weight",
+      "value": 1,
+      "source": "https://clutchbase.app/wardogs/database",
+      "scope": "Community database; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.556mm",
+      "field": "price",
+      "value": 1.5,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.556mm.ArmorPiercing",
+      "field": "price",
+      "value": 4,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.556mm.HollowPoint",
+      "field": "price",
+      "value": 2.5,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.545mm",
+      "field": "price",
+      "value": 1.5,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.545mm.ArmorPiercing",
+      "field": "price",
+      "value": 4,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.545mm.HollowPoint",
+      "field": "price",
+      "value": 2.5,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.9mm",
+      "field": "price",
+      "value": 1,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.9mm.ArmorPiercing",
+      "field": "price",
+      "value": 2,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.9mm.HollowPoint",
+      "field": "price",
+      "value": 1.5,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.Bandage",
+      "field": "heal",
+      "value": 35,
+      "source": "https://wardogstracker.gg/database/equipment/bandage",
+      "scope": "Declared build 26706134; nominal healing, application time unknown",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.SuperBandage",
+      "field": "heal",
+      "value": 100,
+      "source": "https://wardogstracker.gg/database/equipment/individual-first-aid-kit",
+      "scope": "Declared build 26706134; nominal per-use healing",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.308Win",
+      "field": "price",
+      "value": 4,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.308Win.HollowPoint",
+      "field": "price",
+      "value": 7,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.308Win.ArmorPiercing",
+      "field": "price",
+      "value": 18,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.45ACP",
+      "field": "price",
+      "value": 1,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.45ACP.HollowPoint",
+      "field": "price",
+      "value": 1.5,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.45ACP.ArmorPiercing",
+      "field": "price",
+      "value": 2,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.45Colt",
+      "field": "price",
+      "value": 5.5,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.45Colt.HollowPoint",
+      "field": "price",
+      "value": 8.333333333333334,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.45Colt.ArmorPiercing",
+      "field": "price",
+      "value": 11.0,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.50AE",
+      "field": "price",
+      "value": 4,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.50AE.HollowPoint",
+      "field": "price",
+      "value": 7,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.50AE.ArmorPiercing",
+      "field": "price",
+      "value": 18,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.762mm",
+      "field": "price",
+      "value": 4,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.762mm.HollowPoint",
+      "field": "price",
+      "value": 9,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.762mm.ArmorPiercing",
+      "field": "price",
+      "value": 15,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.762x54mm",
+      "field": "price",
+      "value": 6,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.762x54mm.HollowPoint",
+      "field": "price",
+      "value": 11,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.762x54mm.ArmorPiercing",
+      "field": "price",
+      "value": 18,
+      "source": "https://wardogstracker.gg/database/ammunition",
+      "scope": "26706134; price/round",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.AK74M",
+      "field": "price",
+      "value": 800,
+      "source": "https://wardogscalculator.com/",
+      "scope": "Community Season 3 vendor table; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.Glock17",
+      "field": "price",
+      "value": 200,
+      "source": "https://wardogscalculator.com/",
+      "scope": "Community Season 3 vendor table; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.WEPN_032",
+      "field": "price",
+      "value": 1000,
+      "source": "https://wardogscalculator.com/",
+      "scope": "Community Season 3 vendor table; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.Vector",
+      "field": "price",
+      "value": 5600,
+      "source": "https://wardogscalculator.com/",
+      "scope": "Community Season 3 vendor table; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.M500",
+      "field": "price",
+      "value": 1200,
+      "source": "https://wardogscalculator.com/",
+      "scope": "Community Season 3 vendor table; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.CGM4",
+      "field": "price",
+      "value": 2400,
+      "source": "https://wardogscalculator.com/",
+      "scope": "Community Season 3 vendor table; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.MMGL",
+      "field": "price",
+      "value": 7500,
+      "source": "https://wardogscalculator.com/",
+      "scope": "Community Season 3 vendor table; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.TAR21",
+      "field": "price",
+      "value": 1200,
+      "source": "https://wardogscalculator.com/",
+      "scope": "Community Season 3 vendor table; game-build attribution unverified",
+      "replace": false
+    },
+    {
+      "id": "Id.Item.M249",
+      "field": "price",
+      "value": 2800,
+      "source": "https://store.steampowered.com/news/app/1867240/view/679641571029680706",
+      "scope": "Official patch 0.31; 2026-11-19",
+      "replace": true
+    }
+  ]
+}

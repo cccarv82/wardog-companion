@@ -8,6 +8,7 @@ import math
 from pathlib import Path
 import re
 import urllib.request
+from loadout_data import loadout_data
 from datetime import date
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -148,7 +149,8 @@ def build(raw, revision, supplement):
                          slots=slots, items=sorted(parts.values(), key=lambda p: p['id'].lower())))
     return dict(schema_version=2, game_build=build_id, imported_on=str(date.today()), source_commit=revision,
                 source_url='https://github.com/warpuppies/wardogs-data', sources=sources,
-                weapons=refs, all_attachments=all_parts, coverage_notes=issues)
+                weapons=refs, all_attachments=all_parts, coverage_notes=issues,
+                loadout=loadout_data(docs['items.json'], docs['equipment.json'], docs['weapons.json']))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

@@ -306,7 +306,12 @@ pub fn build(
         notes.push(json!({"weapon":w["id"],"note":"Source-linked mounts are imported directly. Supplemental muzzle links require an exact reviewed revision, build and source hashes."}));
         refs.push(json!({"schema_version":1,"game_build":build,"local_build_at_import":"25937608","imported_on":imported,"source_commit":revision,"source_url":"https://github.com/warpuppies/wardogs-data","weapon":weapon,"slots":slots,"items":parts.into_values().collect::<Vec<_>>() }));
     }
-    let mut value = json!({"schema_version":2,"game_build":build,"imported_on":imported,"source_commit":revision,"source_url":"https://github.com/warpuppies/wardogs-data","sources":sources,"weapons":refs,"all_attachments":all,"coverage_notes":notes});
+    let loadout = crate::loadouts::import(
+        &docs["items.json"],
+        &docs["equipment.json"],
+        &docs["weapons.json"],
+    );
+    let mut value = json!({"loadout":loadout,"schema_version":2,"game_build":build,"imported_on":imported,"source_commit":revision,"source_url":"https://github.com/warpuppies/wardogs-data","sources":sources,"weapons":refs,"all_attachments":all,"coverage_notes":notes});
     restore_reviewed_muzzles(&mut value)?;
     let json = serde_json::to_string_pretty(&value).map_err(|e| e.to_string())?;
     Catalog::parse(&json)?;
@@ -595,6 +600,7 @@ mod tests {
         let data = Catalog::parse(&output).unwrap();
         assert_eq!(data.weapons.len(), 40);
         assert_eq!(data.all_attachments.len(), 298);
+        assert_eq!(data.loadout, bundled.loadout);
         for r in &data.weapons {
             let old = bundled.weapon(&r.weapon.id).unwrap();
             assert_eq!(r.weapon.damage_per_hit, old.weapon.damage_per_hit);

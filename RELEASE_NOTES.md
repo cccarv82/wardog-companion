@@ -1,3 +1,13 @@
+# WARDOGS Companion 1.4.0 — complete-kit planner
+
+- Added a native Loadout planner with a separate total budget, Mobility / Protection / Support priorities, optional hard weight limit, gear pins and a persistent kit editor. Background search offers up to three eligible, fully priced, grid-checked kits while keeping chosen weapons, accessories, ammo reserves and specialist equipment.
+- Plan primary weapon, sidearm, ammunition, magazines, protective gear, vest, backpack, traversal gear, specialist tools and stored consumables. Itemized evidence and revision-scoped manual values keep unknown prices and carried weights explicit. Irregular/unknown backpack layouts do not enter automatic suggestions.
+- Source-bound equipment records support the two reviewed legacy snapshots and both importers now retain equipment data. Official patch 0.31 and labeled community facts supplement selected fields without claiming a fresh extraction of Season 03. Disable supplements to compare the pinned source alone.
+- The Galil/AP reference receipt matches $11,990. Published item weights total 22.08 kg, rounding to 22.1 kg; loose-ammo carried mass remains unverified. One mounted C4 plus nine stored charges fills the 15-cell Operator/Medium Backpack correctly.
+- Added the medical reference with Defibrillator, mounted/spare batteries and support consumables: $12,060 replacement value, 20.96 kg published mass and 15 storage cells. Its observed $11,910 checkout is represented by an explicit $150 reference credit, without assuming a universal discount. Credits are editable and separate from full replacement cost.
+- Home now explains when the owned-only filter has no marked attachments and offers an explicit action to include purchasable parts. Existing ownership settings are never silently disabled.
+- Added `--loadout-audit-output` for noninteractive validation and a profile.json.v1.3.0.bak backup before first saving planner preferences.
+
 # WARDOGS Companion 1.3.0 — configurable value tiers
 
 - Added Tier list with Close / Medium / Long range, all-class / within-class comparison, factory / best-accessory setups and persistent preferences.

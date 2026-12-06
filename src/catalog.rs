@@ -16,6 +16,8 @@ pub struct Catalog {
     pub weapons: Vec<Reference>,
     pub all_attachments: Vec<ReferenceItem>,
     pub coverage_notes: Vec<Note>,
+    #[serde(default)]
+    pub loadout: Option<crate::loadouts::Data>,
 }
 #[derive(Debug, PartialEq, Deserialize)]
 pub struct Source {
@@ -35,8 +37,15 @@ impl Catalog {
         let mut value: serde_json::Value =
             serde_json::from_str(json).map_err(|e| format!("Invalid dataset: {e}"))?;
         crate::updates::restore_reviewed_muzzles(&mut value)?;
+        crate::loadouts::restore_known(&mut value);
+        if value["loadout"].is_object() {
+            value["loadout"]["revision"] = value["source_commit"].clone();
+        }
         let data: Self =
             serde_json::from_value(value).map_err(|e| format!("Invalid dataset: {e}"))?;
+        if let Some(loadout) = &data.loadout {
+            loadout.validate()?;
+        }
         if data.schema_version != 2
             || data.weapons.is_empty()
             || data.weapons.len() > 1000

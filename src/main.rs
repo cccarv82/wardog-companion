@@ -11,7 +11,9 @@ mod hotkey;
 mod insights;
 mod instance;
 mod lab;
+mod loadouts;
 mod patch;
+mod planner_view;
 mod purpose;
 mod range;
 mod ranking;
@@ -40,6 +42,23 @@ const MUTED: Color = Color::from_rgb(0.58, 0.65, 0.68);
 const GREEN: Color = Color::from_rgb(0.48, 0.85, 0.69);
 
 fn main() -> iced::Result {
+    if let Some(path) = std::env::args()
+        .skip_while(|a| a != "--loadout-audit-output")
+        .nth(1)
+    {
+        let data = if catalog::Catalog::path().exists() {
+            catalog::Catalog::external()
+        } else {
+            Ok(catalog::Catalog::bundled())
+        };
+        if let Err(error) =
+            data.and_then(|data| loadouts::export(&data, std::path::Path::new(&path)))
+        {
+            eprintln!("Loadout audit failed: {error}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
     if let Some(path) = std::env::args()
         .skip_while(|arg| arg != "--tier-export-output")
         .nth(1)
@@ -144,9 +163,11 @@ enum Page {
     Patch,
     AppUpdates,
     Tiers,
+    Planner,
 }
 #[derive(Debug, Clone)]
 enum Message {
+    Planner(loadouts::Event),
     Goal(Goal),
     Engagement(Engagement),
     RefreshRecommendation,
@@ -155,6 +176,7 @@ enum Message {
     Level(Track, u8),
     Budget(String),
     OwnedOnly(bool),
+    RecommendPurchasable,
     Pick(Slot, lab::Choice),
     ApplySwap,
     CancelSwap,
@@ -239,6 +261,7 @@ impl std::fmt::Display for Capacity {
     }
 }
 struct App {
+    planner: loadouts::State,
     tiers: tiers::State,
     click_assist: click_assist::Assist,
     catalog: catalog::Catalog,
@@ -389,6 +412,7 @@ impl App {
         );
         Self {
             tiers: tiers::State::default(),
+            planner: loadouts::State::default(),
             click_assist: click_assist::Assist::new(),
             rank_class: reference.weapon.class_name.clone(),
             catalog,
@@ -588,7 +612,19 @@ impl App {
         }
     }
     fn update(&mut self, message: Message) -> Task<Message> {
+        if matches!(
+            &message,
+            Message::Level(..)
+                | Message::OwnedOnly(..)
+                | Message::Owned(..)
+                | Message::Unlocked(..)
+                | Message::Reset
+                | Message::RecommendPurchasable
+        ) {
+            self.planner.invalidate_search();
+        }
         match message {
+            Message::Planner(event) => return self.update_planner(event),
             Message::ApplySpending(index) => {
                 match spending::analyze(&self.reference, &self.profile) {
                     Ok(report) => {
@@ -880,6 +916,10 @@ impl App {
                     if let Some(reference) = data.weapon(&self.profile.weapon_id) {
                         self.reference = reference.clone();
                         if data != self.catalog {
+                            self.planner.epoch = self.planner.epoch.wrapping_add(1);
+                            self.planner.busy = false;
+                            self.planner.report = None;
+                            self.planner.suggestions.clear();
                             self.tiers.invalidate();
                             self.patch_baseline = Some(std::mem::replace(&mut self.catalog, data));
                             self.patch_error = None;
@@ -908,6 +948,9 @@ impl App {
             Message::RefreshRecommendation => self.recommend(),
             Message::Open(page) => {
                 self.page = page;
+                if page == Page::Planner {
+                    self.refresh_planner();
+                }
                 self.details = false;
                 let tiers = if page == Page::Tiers {
                     self.tiers.error = None;
@@ -950,6 +993,10 @@ impl App {
                 }
             }
             Message::OwnedOnly(value) => self.profile.owned_only = value,
+            Message::RecommendPurchasable => {
+                self.profile.owned_only = false;
+                self.recommend();
+            }
             Message::Pick(slot, choice) => {
                 self.pending_swap = Some((slot, choice));
                 self.swap_details = false;
@@ -1252,6 +1299,7 @@ impl App {
             Page::Data => self.data_view(),
             Page::AppUpdates => self.app_updates_view(),
             Page::Tiers => self.tiers_view(),
+            Page::Planner => self.planner_view(),
             Page::Attachments => self.attachments_view(),
             Page::Checks => self.checks_view(),
             Page::Range => self.range_view(),
@@ -1624,6 +1672,13 @@ impl App {
             column![weapon, goals].spacing(10).width(Fill)
         };
         if !self.compact {
+            if self.profile.owned_only && self.profile.owned.is_empty() {
+                content = content.push(card(column![
+                    text("Owned-only filter is blocking accessories").size(14),
+                    text("No attachments are marked as owned. Mark your items in Customize, or include purchasable parts within your levels and budget.").size(11).color(MUTED).width(Fill),
+                    button("Include purchasable parts").on_press(Message::RecommendPurchasable)
+                ].spacing(8)));
+            }
             content = content.push(
                 row![
                     text("Range").size(12).color(MUTED),
@@ -1825,6 +1880,9 @@ impl App {
                         .style(button::text),
                     button("Tier list")
                         .on_press(Message::Open(Page::Tiers))
+                        .style(button::text),
+                    button("Loadout planner")
+                        .on_press(Message::Open(Page::Planner))
                         .style(button::text)
                 ]
                 .spacing(8)

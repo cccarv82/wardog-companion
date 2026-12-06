@@ -2680,7 +2680,7 @@ dependencies = [
 
 [[package]]
 name = "wardog-companion"
-version = "1.3.0"
+version = "1.4.0"
 dependencies = [
  "csv",
  "global-hotkey",

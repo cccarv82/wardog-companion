@@ -1,5 +1,13 @@
 # Release validation — 1.0.0
 
+## Complete-kit planner 1.4.0 — 2026-12-06
+
+Formatting, Clippy with warnings denied, 87 Rust tests, five Python importer tests and the Windows release build passed. One existing native-overlay desktop test remains ignored. Planner tests cover both reference receipts, price units and overrides, loaded ammunition, C4 and battery placement, stack geometry, shape/rotation constraints, progression, budget, gear pins, missing masses, zero priorities, source binding, importer parity and profile backup/round-trip preservation.
+
+The compiled diagnostic ran against build 26615518 with an isolated nonexistent profile path and did not create a profile. Both reference receipts passed, and all four priority scenarios returned eligible, fully priced, grid-checked alternatives. The C4 kit matches $11,990, 22.08 kg published subtotal (displayed 22.1 kg), and 15/15 storage cells. The medical kit matches $12,060 replacement value, 20.96 kg subtotal (displayed 21.0 kg), 15/15 cells and $11,910 checkout only with its explicitly recorded $150 adjustment. That adjustment is not a verified universal vendor rule.
+
+Player screenshots show loose AP ammo at 0 kg and rounded Medium-class effects. These observations are retained separately; exact carried-ammo mass remains unverified, and no projectile mass or fitted residual is substituted. The player requested testing without desktop control while playing. No interactive 1.4.0 native UI, in-game behavior, clean-install, upgrade or uninstall session was performed for this change. Installer generation and archive checks do not constitute those manual checks.
+
 ## Configurable tiers 1.3.0 — 2026-12-06
 
 Formatting, Clippy with warnings denied, 77 Rust tests, five Python importer tests and the Windows release build passed. One existing native overlay test remains ignored. Tier regressions cover ties, zero weights, common unknown-price cancellation, repeated unknown-price quantities, conservative tier intervals, missing recoil, revision-scoped manual prices, source-price evidence, factory-part costs, immutable catalogues, stale background results and profile backup/preservation.

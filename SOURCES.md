@@ -1,5 +1,9 @@
 # Data sources — 1.0.0
 
+## Complete-kit planner additions
+
+The separate equipment planner includes source-bound legacy item/equipment records and reviewed official/community field supplements. Exact URLs, scope, cost units, source mismatches and the Galil reference receipt are documented in [Loadout planner sources and method](docs/LOADOUT_PLANNER.md). Supplements do not change weapon-tier inputs or claim a fresh Season 03 extraction.
+
 ## Primary pinned source
 
 Repository: https://github.com/warpuppies/wardogs-data
