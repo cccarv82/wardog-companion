@@ -63,11 +63,13 @@ With the WARDOGS arsenal in the foreground, **Ctrl + Shift + R** can read a visi
 
 ### Complete-kit planner
 
-Open **Loadout planner** from the home panel. Start with **Use current weapon build**, set a separate total-kit budget, adjust Mobility / Protection / Support priorities, then choose **Suggest complete kits**. Search runs in a background worker and offers up to three choices. Applying one changes only the planner kit, not your saved weapon setup or the game.
+Open **Loadout planner**, set your budget, choose Balanced / Mobile / Protected / Support, then press **Build shopping list**. The recommended kit opens immediately; switch between up to three alternatives with one click. Your saved weapon setup and the game are unchanged.
 
-**Edit kit & inspect sources** exposes primary weapon, optional sidearm, ammunition, spare magazines, loose rounds, helmet, armor, vest, backpack, traversal gear, specialist equipment and inventory quantities. Keep selected gear during suggestions. Itemized rows expose price/weight evidence and revision-scoped manual values. **Photo reference** reconstructs the reviewed Galil/AP kit and compares its receipt with $11,990 and the displayed 22.1 kg.
+**Buy & pack** groups every purchase by weapon, protective gear, ammunition and supplies. Each row shows quantity, item name, total price and unit price where applicable. Loaded magazines include their ammunition. Tick a row once its full quantity is ready, then enable **Only missing** to see what remains. Checkmarks last for this session and reset when the kit changes; they do not change attachment ownership or subtract from the full-kit budget.
 
-**Medic reference** reconstructs the second supplied kit, distinguishes $12,060 inventory value from $11,910 checkout, and includes its mounted battery. An explicit, editable checkout credit records that observed $150 difference without assuming its cause or applying it to unrelated kits.
+**Customize kit & advanced settings** exposes the detailed editor, precise priorities, weight limit, gear pins and item evidence. **C4 example** reconstructs the reviewed $11,990 Galil/AP receipt with displayed 22.1 kg.
+
+**Medic example** reconstructs the second supplied kit, distinguishes $12,060 inventory value from $11,910 checkout, and includes its mounted battery. An explicit, editable checkout credit records that observed $150 difference without assuming its cause or applying it to unrelated kits.
 
 Reviewed official-patch and community supplements are enabled by default and clearly labeled as mixed-build estimates; they can be disabled. Recommendations require known replacement prices, saved progression eligibility and a verified rectangular backpack fit. Unknown inventory mass remains explicit and prevents strict weight-limit guarantees. The planner uses relative preference scores, not measured survivability or healing speed. See [the source notes](docs/LOADOUT_PLANNER.md).
 
@@ -77,7 +79,7 @@ Open **Tier list** from the home panel. Choose Close (25 m), Medium (100 m) or L
 
 The release also includes an offline **TierList.html** browser artifact with matching filters, weights and local preferences. It contains a fixed, labeled data snapshot; it does not synchronize with the app or download updates. Unknown accessory prices remain variables and may produce tier intervals. ND means insufficient comparable data. These are relative analytical tiers, not in-game tactical validation.
 
-1. Download **`WARDOG-Companion-1.4.0-Setup.exe`** from [Releases](https://github.com/cccarv82/wardog-companion/releases/latest). Install for your Windows user; administrator rights are not required. A portable ZIP is also available.
+1. Download **`WARDOG-Companion-1.4.1-Setup.exe`** from [Releases](https://github.com/cccarv82/wardog-companion/releases/latest). Install for your Windows user; administrator rights are not required. A portable ZIP is also available.
 2. Set your **Overall, Assault, Medic, Recon and Support** levels and your attachment budget. Choose **Done**.
 3. Pick a weapon and a goal. Leave Range on Auto for role-aware recommendations, or choose Close / Medium / Long. Use **Find my weapon** for a class/range recommendation or **Customize** to keep particular parts.
 4. Choose **Hide & play**. Bring the panel back when you need it.

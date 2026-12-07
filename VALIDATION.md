@@ -1,5 +1,12 @@
 # Release validation — 1.0.0
 
+## Shopping workflow 1.4.1 — 2026-12-06
+
+Formatting, Clippy with warnings denied, 89 Rust tests and five Python importer tests passed; one native-overlay desktop test remains ignored. New receipt-projection regressions verify quantity aggregation, loaded-magazine ammunition inclusion, equipment grouping, reserve placement labels and preservation of itemized totals. Existing planner, packing, budget and source-binding checks remain passing.
+
+Testing used command-line diagnostics only, without desktop control. No native visual review, interactive shopping-checkbox session, game session or installation/upgrade test was performed. Checkmarks are session-only preparation state, not paid ownership or a deduction from full-kit cost.
+
+
 ## Complete-kit planner 1.4.0 — 2026-12-06
 
 Formatting, Clippy with warnings denied, 87 Rust tests, five Python importer tests and the Windows release build passed. One existing native-overlay desktop test remains ignored. Planner tests cover both reference receipts, price units and overrides, loaded ammunition, C4 and battery placement, stack geometry, shape/rotation constraints, progression, budget, gear pins, missing masses, zero priorities, source binding, importer parity and profile backup/round-trip preservation.

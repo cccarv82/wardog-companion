@@ -19,6 +19,20 @@ fn selected(rows: &[Choice], id: &str) -> Option<Choice> {
     rows.iter().find(|c| c.id.eq_ignore_ascii_case(id)).cloned()
 }
 impl App {
+    fn choose_planner_option(&mut self, index: usize) {
+        if let Some(option) = self.planner.suggestions.get(index).cloned() {
+            self.profile.planner.kit = option.kit;
+            self.profile.planner.checkout_credit = (option.report.cost
+                - option.report.checkout_cost)
+                .max(0.)
+                .round() as u32;
+            self.planner.credit_input = self.profile.planner.checkout_credit.to_string();
+            self.planner.selected_option = Some(index);
+            self.planner.photo = false;
+            self.refresh_planner();
+            self.save();
+        }
+    }
     pub(super) fn refresh_planner(&mut self) {
         if !self.planner.initialized {
             self.planner.budget_input = self.profile.planner.budget.to_string();
@@ -28,6 +42,10 @@ impl App {
         }
         if self.profile.planner.kit.primary.id.is_empty() {
             self.profile.planner.kit = loadouts::from_current(&self.catalog, &self.profile);
+        }
+        if self.planner.shopping_kit.as_ref() != Some(&self.profile.planner.kit) {
+            self.planner.ready.clear();
+            self.planner.shopping_kit = Some(self.profile.planner.kit.clone());
         }
         self.planner.report = self.catalog.loadout.as_ref().map(|data| {
             loadouts::evaluate(
@@ -44,6 +62,26 @@ impl App {
             && !matches!(&event, Event::Photo | Event::PhotoMedical))
         .then(|| self.profile.planner.kit.clone());
         match event {
+            Event::ReadyItem(key, value) => {
+                if value {
+                    self.planner.ready.insert(key);
+                } else {
+                    self.planner.ready.remove(&key);
+                }
+                return Task::none();
+            }
+            Event::MissingOnly(value) => {
+                self.planner.missing_only = value;
+                return Task::none();
+            }
+            Event::Preset(index) => {
+                self.profile.planner.priorities = match index {
+                    0 => [40, 40, 20],
+                    1 => [70, 15, 15],
+                    2 => [15, 70, 15],
+                    _ => [15, 15, 70],
+                };
+            }
             Event::Credit(value) => {
                 if value.len() > 6 || !value.chars().all(|c| c.is_ascii_digit()) {
                     return Task::none();
@@ -82,7 +120,8 @@ impl App {
                 match result {
                     Ok(s) => {
                         self.planner.suggestions = s;
-                        self.planner.error = None
+                        self.planner.error = None;
+                        self.choose_planner_option(0);
                     }
                     Err(e) => self.planner.error = Some(e),
                 }
@@ -100,6 +139,7 @@ impl App {
                 self.planner.busy = true;
                 self.planner.error = None;
                 self.planner.suggestions.clear();
+                self.planner.selected_option = None;
                 self.save();
                 return background(
                     move || {
@@ -346,10 +386,8 @@ impl App {
                 }
             }
             Event::Use(index) => {
-                if let Some(s) = self.planner.suggestions.get(index) {
-                    self.profile.planner.kit = s.kit.clone();
-                    self.planner.photo = false;
-                }
+                self.choose_planner_option(index);
+                return Task::none();
             }
         }
         if credited_kit.is_some_and(|old| old != self.profile.planner.kit) {
@@ -359,6 +397,7 @@ impl App {
         self.planner.epoch = self.planner.epoch.wrapping_add(1);
         self.planner.busy = false;
         self.planner.suggestions.clear();
+        self.planner.selected_option = None;
         self.planner.error = None;
         self.refresh_planner();
         if persist {
@@ -372,251 +411,311 @@ impl App {
             return column![text("Loadout planner").size(28),text("This dataset has no source-bound equipment records. Update game data to a supported catalogue.").width(Fill)].spacing(12).into();
         };
         let mut body = column![
-            text("Loadout planner").size(28),
-            text(format!(
-                "Build {} · equipment and full replacement cost",
-                self.catalog.game_build
-            ))
-            .size(11)
-            .color(MUTED),
+            text("Your loadout").size(28),
             row![
                 column![
-                    text("Total kit budget").size(11).color(MUTED),
-                    text_input("Budget", &self.planner.budget_input)
+                    text("Budget").size(11).color(MUTED),
+                    text_input("Total budget", &self.planner.budget_input)
                         .on_input(|v| message(Event::Budget(v)))
                 ]
-                .spacing(4),
-                column![
-                    text("Maximum kg · 0 = no limit").size(11).color(MUTED),
-                    text_input("Weight limit", &self.planner.limit_input)
-                        .on_input(|v| message(Event::Limit(v)))
-                ]
                 .spacing(4)
+                .width(Fill),
+                button(if self.planner.busy {
+                    "Building…"
+                } else {
+                    "Build shopping list"
+                })
+                .on_press_maybe((!self.planner.busy).then_some(message(Event::Suggest)))
+                .padding([10, 14])
             ]
-            .spacing(10),
-            row![
-                button("Use current weapon build")
-                    .on_press(message(Event::Current))
-                    .style(button::secondary),
-                button("Photo reference")
-                    .on_press(message(Event::Photo))
-                    .style(button::text),
-                button("Medic reference")
-                    .on_press(message(Event::PhotoMedical))
-                    .style(button::text)
-            ]
-            .spacing(6)
-            .wrap()
+            .spacing(10)
+            .align_y(iced::Bottom)
         ]
         .spacing(12)
         .width(Fill);
-        let sum: u32 = settings.priorities.iter().map(|v| *v as u32).sum();
-        let mut priority = column![text("Priorities").size(16)].spacing(8);
-        for (index, name) in ["Mobility", "Protection", "Support"]
-            .into_iter()
-            .enumerate()
+        let mut presets = row![].spacing(6);
+        for (index, (name, weights)) in [
+            ("Balanced", [40, 40, 20]),
+            ("Mobile", [70, 15, 15]),
+            ("Protected", [15, 70, 15]),
+            ("Support", [15, 15, 70]),
+        ]
+        .into_iter()
+        .enumerate()
         {
-            priority = priority.push(
-                column![
-                    row![
-                        text(name).size(12),
-                        space::horizontal(),
-                        text(format!(
-                            "{}%",
-                            (100 * settings.priorities[index] as u32)
-                                .checked_div(sum)
-                                .unwrap_or(0)
-                        ))
-                        .size(12)
-                    ],
-                    slider(0..=100, settings.priorities[index], move |v| message(
-                        Event::Priority(index, v)
-                    ))
-                    .on_release(message(Event::Save))
-                ]
-                .spacing(4),
+            presets = presets.push(
+                button(text(name).size(12))
+                    .on_press(message(Event::Preset(index)))
+                    .style(if settings.priorities == weights {
+                        button::primary
+                    } else {
+                        button::secondary
+                    }),
             );
         }
-        priority=priority.push(button(if self.planner.busy{"Searching kits…"}else{"Suggest complete kits"}).on_press_maybe((!self.planner.busy).then_some(message(Event::Suggest))))
-            .push(text("Keeps weapons, attachments, ammo reserve and specialist. Compares eligible armor, helmets, vests, backpacks and medical/smoke packages. Suggestions never replace your weapon setup.").size(11).color(MUTED).width(Fill));
-        body = body.push(card(priority));
+        body = body.push(presets.wrap()).push(
+            text("Choose a profile, then build your list.")
+                .size(11)
+                .color(MUTED),
+        );
+        let weapon = data
+            .item(&settings.kit.primary.id)
+            .map(|i| i.name.as_str())
+            .unwrap_or("Choose a weapon");
+        body = body.push(
+            row![
+                text(weapon).size(17).width(Fill),
+                button("Use current weapon")
+                    .on_press(message(Event::Current))
+                    .style(button::text)
+            ]
+            .align_y(iced::Center),
+        );
+        if !self.planner.suggestions.is_empty() {
+            let mut options = row![].spacing(6);
+            for (index, _) in self.planner.suggestions.iter().enumerate() {
+                options = options.push(
+                    button(
+                        text(if index == 0 {
+                            "Recommended".into()
+                        } else {
+                            format!("Alternative {}", index + 1)
+                        })
+                        .size(12),
+                    )
+                    .on_press(message(Event::Use(index)))
+                    .style(if self.planner.selected_option == Some(index) {
+                        button::primary
+                    } else {
+                        button::secondary
+                    }),
+                );
+            }
+            body = body.push(options.wrap());
+        }
         if let Some(error) = &self.planner.error {
             body = body.push(text(error).size(12).color(ACCENT).width(Fill));
         }
-        for (index, suggestion) in self.planner.suggestions.iter().enumerate() {
-            let r = &suggestion.report;
-            let gear = suggestion
-                .kit
-                .gear
-                .values()
-                .filter_map(|id| data.item(id))
-                .map(|i| i.display_name())
-                .collect::<Vec<_>>()
-                .join(" · ");
-            body = body.push(card(
-                column![
-                    text(format!(
-                        "Option {} · replacement {} · {:.2} kg{}",
-                        index + 1,
-                        money(r.cost),
-                        r.weight,
-                        if r.unknown_weights.is_empty() {
-                            ""
-                        } else {
-                            " + unknown"
-                        }
-                    ))
-                    .size(15),
-                    text(gear).size(11).width(Fill),
-                    text(format!("Budget cost: {}", money(r.checkout_cost)))
-                        .size(11)
-                        .color(MUTED),
-                    text(
-                        suggestion
-                            .kit
-                            .cargo
-                            .iter()
-                            .filter_map(|(id, n)| data
-                                .item(id)
-                                .map(|i| format!("{n} × {}", i.name)))
-                            .collect::<Vec<_>>()
-                            .join(" · ")
-                    )
-                    .size(11)
-                    .color(MUTED)
-                    .width(Fill),
-                    button("Use this kit").on_press(message(Event::Use(index)))
-                ]
-                .spacing(8),
-            ));
-        }
         if let Some(report) = &self.planner.report {
-            let cost = format!(
+            let rows = crate::shopping::list(data, &settings.kit, report);
+            let complete = rows
+                .iter()
+                .filter(|r| self.planner.ready.contains(&r.key))
+                .count();
+            let total = format!(
                 "{}{}",
-                money(report.cost),
+                money(report.checkout_cost),
                 if report.unknown_prices.is_empty() {
                     ""
                 } else {
-                    " + unknown"
+                    " + ?"
                 }
             );
-            let mass = format!(
-                "{:.2} kg{}",
-                report.weight,
-                if report.unknown_weights.is_empty() {
-                    ""
-                } else {
-                    " + unknown"
-                }
-            );
+            let status = if report.budget_ok(settings.budget) {
+                "Within budget"
+            } else if report.unknown_prices.is_empty() {
+                "Over budget"
+            } else {
+                "Price incomplete"
+            };
             let mut summary = column![
                 row![
                     column![
-                        text("Replacement cost").size(11).color(MUTED),
-                        text(cost).size(22).width(Fill)
+                        text("Full kit cost").size(11).color(MUTED),
+                        text(total).size(26)
                     ]
                     .width(Fill),
                     column![
-                        text("Published item weight").size(11).color(MUTED),
-                        text(mass).size(22).width(Fill)
+                        text(status)
+                            .size(12)
+                            .color(if report.budget_ok(settings.budget) {
+                                GREEN
+                            } else {
+                                ACCENT
+                            }),
+                        text(format!("{complete}/{} items ready", rows.len()))
+                            .size(12)
+                            .color(MUTED)
                     ]
                     .width(Fill)
                 ]
                 .spacing(12),
-                text(if report.budget_ok(settings.budget) {
-                    "Within budget"
-                } else if report.unknown_prices.is_empty() {
-                    "Over budget"
-                } else {
-                    "Budget cannot be verified"
-                })
-                .size(12)
-                .color(if report.budget_ok(settings.budget) {
-                    GREEN
-                } else {
-                    ACCENT
-                }),
                 text(format!(
-                    "Storage {} / {} cells · {}",
-                    report.cells, report.capacity, report.packing
+                    "{:.1} kg{} · storage {} / {}",
+                    report.weight,
+                    if report.unknown_weights.is_empty() {
+                        ""
+                    } else {
+                        " + unverified"
+                    },
+                    report.cells,
+                    report.capacity
                 ))
                 .size(11)
-                .width(Fill)
+                .color(MUTED)
             ]
             .spacing(8);
             if settings.checkout_credit > 0 {
-                summary=summary.push(text(format!("Checkout estimate {} · declared credit {}. Credit is a user/reference assumption, not an automatic discount.",money(report.checkout_cost),money(settings.checkout_credit as f64))).size(11).color(ACCENT).width(Fill));
-            }
-            if let Some(class) = &report.weight_class {
                 summary = summary.push(
-                    text(format!("Published weight class: {class}"))
-                        .size(11)
-                        .color(MUTED),
+                    text(format!(
+                        "Full item value {} · declared checkout credit {}",
+                        money(report.cost),
+                        money(settings.checkout_credit as f64)
+                    ))
+                    .size(11)
+                    .color(MUTED)
+                    .width(Fill),
                 );
             }
             if settings.max_weight > 0.
                 && (!report.unknown_weights.is_empty() || report.weight > settings.max_weight)
             {
                 summary = summary.push(
-                    text("Weight limit is exceeded or cannot be verified.")
+                    text("Weight limit exceeded or unverifiable. Review customization.")
                         .size(11)
-                        .color(ACCENT),
+                        .color(ACCENT)
+                        .width(Fill),
                 );
             }
             for issue in &report.issues {
                 summary = summary.push(text(issue.as_str()).size(11).color(ACCENT).width(Fill));
             }
-            if !report.unknown_prices.is_empty() {
-                summary = summary.push(
-                    text(format!(
-                        "Missing prices: {}",
-                        report.unknown_prices.join(", ")
-                    ))
-                    .size(11)
-                    .color(ACCENT)
-                    .width(Fill),
-                );
-            }
-            if !report.unknown_weights.is_empty() {
-                summary = summary.push(
-                    text(format!(
-                        "Missing carried weights: {}. Projectile mass is not substituted.",
-                        report.unknown_weights.join(", ")
-                    ))
-                    .size(11)
-                    .color(ACCENT)
-                    .width(Fill),
-                );
-            }
-            if self.planner.photo {
-                let reference = if self.planner.medical_photo {
-                    format!(
-                        "Medic reference: $12,060 inventory value / $11,910 checkout / 21.0 kg. Replacement delta {:+.2}; nominal weight {:.1} kg. The $150 observed checkout difference is an explicit reference credit; its billing rule is unverified.",
-                        report.cost - 12060.,
-                        report.weight
-                    )
-                } else {
-                    format!(
-                        "C4 reference: $11,990 / 22.1 kg. Replacement delta {:+.2}; nominal weight {:.1} kg. 1 mounted + 9 stored C4, 5 bandages, 4 frags. Loose-ammo exact mass remains unverified.",
-                        report.cost - 11990.,
-                        report.weight
-                    )
-                };
-                summary = summary.push(text(reference).size(11).width(Fill).color(ACCENT));
-                summary=summary.push(text("Observed Medium panel: speed −12%, jump −10%, sway amount +8%, sway speed +10%, stamina regeneration −35%, ADS time +5%. These are rounded UI values, not replacement multiplier coefficients.").size(10).color(MUTED).width(Fill));
-            }
             body = body.push(card(summary));
+            body = body.push(
+                row![
+                    text("Buy & pack").size(20),
+                    space::horizontal(),
+                    checkbox(self.planner.missing_only)
+                        .label("Only missing")
+                        .on_toggle(|v| message(Event::MissingOnly(v)))
+                ]
+                .align_y(iced::Center),
+            );
+            body = body.push(
+                text("Tick each item when you have the full quantity.")
+                    .size(11)
+                    .color(MUTED),
+            );
+            for group in crate::shopping::Group::ALL {
+                let entries: Vec<_> = rows
+                    .iter()
+                    .filter(|r| {
+                        r.group == group
+                            && (!self.planner.missing_only || !self.planner.ready.contains(&r.key))
+                    })
+                    .collect();
+                if entries.is_empty() {
+                    continue;
+                }
+                let mut items = column![text(group.label()).size(13).color(ACCENT)].spacing(10);
+                for item in entries {
+                    let ready = self.planner.ready.contains(&item.key);
+                    let key = item.key.clone();
+                    let price = item.cost.map(money).unwrap_or_else(|| {
+                        if item.known_cost > 0. {
+                            format!("{} + ?", money(item.known_cost))
+                        } else {
+                            "Price unknown".into()
+                        }
+                    });
+                    let mut label = column![
+                        checkbox(ready)
+                            .label(item.name.clone())
+                            .on_toggle(move |v| message(Event::ReadyItem(key.clone(), v)))
+                    ]
+                    .spacing(3)
+                    .width(Fill);
+                    if !item.note.is_empty() {
+                        label =
+                            label.push(text(item.note.clone()).size(10).color(MUTED).width(Fill));
+                    }
+                    let mut prices = column![text(price).size(14)].spacing(3).width(100);
+                    if item.quantity > 1
+                        && let Some(cost) = item.cost
+                    {
+                        prices = prices.push(
+                            text(format!("{} each", money(cost / item.quantity as f64)))
+                                .size(10)
+                                .color(MUTED),
+                        );
+                    }
+                    items = items.push(
+                        row![
+                            text(format!("{} ×", item.quantity)).size(14).width(36),
+                            label,
+                            prices
+                        ]
+                        .spacing(8)
+                        .align_y(iced::Center),
+                    );
+                }
+                body = body.push(card(items));
+            }
+            if self.planner.missing_only && complete == rows.len() && !rows.is_empty() {
+                body = body.push(
+                    text("Everything on this list is ready.")
+                        .size(16)
+                        .color(GREEN),
+                );
+            }
         }
         body = body.push(
             button(if self.planner.details {
-                "Hide kit editor & sources"
+                "Close customization"
             } else {
-                "Edit kit & inspect sources"
+                "Customize kit & advanced settings"
             })
             .on_press(message(Event::Details))
             .style(button::secondary),
         );
         if self.planner.details {
+            if self.planner.photo {
+                body=body.push(text(if self.planner.medical_photo{"Medic example · reference value $12,060 / checkout $11,910 / displayed 21.0 kg"}else{"C4 example · reference value $11,990 / displayed 22.1 kg"}).size(11).color(MUTED).width(Fill));
+            }
+            body = body.push(text("Customization").size(22));
+            body = body.push(
+                row![
+                    button("C4 example")
+                        .on_press(message(Event::Photo))
+                        .style(button::secondary),
+                    button("Medic example")
+                        .on_press(message(Event::PhotoMedical))
+                        .style(button::secondary)
+                ]
+                .spacing(8)
+                .wrap(),
+            );
+            body = body.push(
+                column![
+                    text("Maximum kg · 0 = no limit").size(11).color(MUTED),
+                    text_input("Weight limit", &self.planner.limit_input)
+                        .on_input(|v| message(Event::Limit(v)))
+                ]
+                .spacing(4),
+            );
+            let sum: u32 = settings.priorities.iter().map(|v| *v as u32).sum();
+            for (index, name) in ["Mobility", "Protection", "Support"]
+                .into_iter()
+                .enumerate()
+            {
+                body = body.push(
+                    column![
+                        text(format!(
+                            "{name}: {}%",
+                            (100 * settings.priorities[index] as u32)
+                                .checked_div(sum)
+                                .unwrap_or(0)
+                        ))
+                        .size(12),
+                        slider(0..=100, settings.priorities[index], move |v| message(
+                            Event::Priority(index, v)
+                        ))
+                        .on_release(message(Event::Save))
+                    ]
+                    .spacing(4),
+                );
+            }
+
             body=body.push(column![text("Owned / bundled checkout credit ($)").size(11).color(MUTED),text_input("0 unless explicitly known",&self.planner.credit_input).on_input(|v|message(Event::Credit(v))),text("Budget uses replacement cost minus this explicit credit. Do not enter an assumed discount; unknown prices still block budget verification.").size(11).color(MUTED).width(Fill)].spacing(6));
             body=body.push(checkbox(settings.supplements).label("Use reviewed patch/wiki supplements (mixed-build estimates)").on_toggle(|v|message(Event::Supplements(v))))
                 .push(text("Mobility uses published item-weight subtotals. Protection is a relative equipment score, not predicted damage prevention. Support rewards medical/smoke coverage, not healing speed. Unknown mass blocks strict weight limits. Full loaded magazines include ammunition cost; loose rounds are counted once. Quickslot shortcuts do not add duplicate items.").size(11).color(MUTED).width(Fill));

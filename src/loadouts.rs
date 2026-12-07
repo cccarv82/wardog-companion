@@ -1127,6 +1127,10 @@ pub fn medical_photo(revision: &str) -> Kit {
 }
 #[derive(Default)]
 pub struct State {
+    pub shopping_kit: Option<Kit>,
+    pub ready: BTreeSet<String>,
+    pub missing_only: bool,
+    pub selected_option: Option<usize>,
     pub initialized: bool,
     pub budget_input: String,
     pub limit_input: String,
@@ -1149,6 +1153,7 @@ impl State {
         self.epoch = self.epoch.wrapping_add(1);
         self.busy = false;
         self.suggestions.clear();
+        self.selected_option = None;
         self.error = None;
     }
 }
@@ -1159,6 +1164,9 @@ pub struct Choice {
 }
 #[derive(Debug, Clone)]
 pub enum Event {
+    Preset(usize),
+    ReadyItem(String, bool),
+    MissingOnly(bool),
     Credit(String),
     PhotoMedical,
     LoadedResource(Choice),

@@ -1,3 +1,9 @@
+# WARDOGS Companion 1.4.1 — shopping list first
+
+- Reorganized the planner around budget, four quick preference profiles and one Build shopping list action. The recommended kit opens automatically; alternatives remain one click away.
+- Added grouped purchases with quantities, total and unit prices, loaded-ammunition labels, ready checkmarks and an Only missing filter. Mounted and stored supplies combine into one purchase quantity. Checkmarks are session-only and never alter ownership, discounts or full-kit totals.
+- Moved detailed editing, source inspection and precise priorities behind customization. Incomplete prices, unverifiable weights, budget and storage problems remain visible.
+
 # WARDOGS Companion 1.4.0 — complete-kit planner
 
 - Added a native Loadout planner with a separate total budget, Mobility / Protection / Support priorities, optional hard weight limit, gear pins and a persistent kit editor. Background search offers up to three eligible, fully priced, grid-checked kits while keeping chosen weapons, accessories, ammo reserves and specialist equipment.

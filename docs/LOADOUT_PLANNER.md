@@ -42,3 +42,9 @@ Independent source values total **$11,990** and **22.08 kg of published item mas
 The second, medical reference keeps the same weapon and protection, uses 160 loose AP rounds, a Defibrillator with one standard battery, a spare High Capacity Battery, ten bandages, three Stim Pens and an Emergency Resuscitator. It totals **$12,060 replacement value**, **20.96 kg of published mass** (displayed as 21.0 kg), and **15/15 storage cells**. The observed checkout is **$11,910**. The reference explicitly carries the observed **$150 checkout credit**, equal to one standard battery's price; the reason for the billing difference is unverified and is not generalized to other kits.
 
 `--loadout-audit-output <path.json>` exports this receipt, coverage flags and four priority scenarios without opening a window or touching a player profile. The exact reviewed build/revision must pass the receipt regression. Other snapshots report their differences rather than claiming to match the same photo.
+
+## Shopping workflow (1.4.1)
+
+Set the total budget, select a quick priority profile and press Build shopping list. The first eligible suggestion becomes the displayed kit automatically; alternative buttons preserve the other suggestions. Editing constraints invalidates the alternatives, so build again after changing a preference.
+
+Buy & pack groups quantities and replacement prices. Loaded rounds are folded into loaded-magazine purchases; loose reserves remain separate. Mounted and stored supplies share one purchase row with placement notes. Ready checkmarks and Only missing are session-only preparation aids, reset when kit contents change, and do not represent inventory ownership or discounts. The summary remains the full-kit checkout amount, not the cost of unchecked rows. Detailed controls and provenance remain under Customize kit & advanced settings.

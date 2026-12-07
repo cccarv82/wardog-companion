@@ -19,6 +19,7 @@ mod range;
 mod ranking;
 mod recognition;
 mod reference;
+mod shopping;
 mod spending;
 mod storage;
 mod tiers;
